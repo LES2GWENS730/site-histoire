@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résultats publics du quiz d’histoire</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6fb;
+  --panel: #fff;
+  --ink: #17243a;
+  --muted: #65738a;
+  --blue: #285a91;
+  --line: #dce4ef;
+  --green: #126342;
+  --red: #9d3030;
+  --shadow: 0 16px 42px rgba(27, 48, 78, .1);
+}
+* { box-sizing: border-box; }
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+header { padding: 28px 18px; background: linear-gradient(120deg, #142c4b, #2d649b); color: #fff; }
+header, main { padding-left: max(18px, calc((100% - 1040px) / 2)); padding-right: max(18px, calc((100% - 1040px) / 2)); }
+h1 { margin: 0 0 7px; font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; }
+header p { margin: 0; color: #e3edf8; }
+main { margin: 26px auto; }
+.panel { padding: clamp(18px, 4vw, 28px); border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
+h2 { margin: 0 0 8px; font-size: 1.3rem; }
+p { margin: 8px 0; }
+.muted { color: var(--muted); }
+.notice { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: #fff5dc; color: #624d19; }
+.status { min-height: 1.5em; margin: 12px 0; color: var(--muted); }
+.status.error { color: var(--red); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+button, a.button { display: inline-block; min-height: 44px; padding: 9px 14px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.count { display: inline-block; margin-left: 8px; padding: 4px 10px; border-radius: 99px; background: #eaf1f9; color: var(--blue); font-size: .9rem; font-weight: 700; }
+.submission { margin-top: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; }
+.submission summary { cursor: pointer; font-weight: 700; }
+.submission table { width: 100%; margin-top: 14px; border-collapse: collapse; text-align: left; }
+.submission th, .submission td { padding: 9px; border-top: 1px solid var(--line); vertical-align: top; }
+.correct { color: var(--green); font-weight: 700; }
+.incorrect { color: var(--red); font-weight: 700; }
+@media (max-width: 600px) {
+  header, main { padding-left: 14px; padding-right: 14px; }
+  .submission { overflow-x: auto; }
+  .submission table { min-width: 570px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Résultats du test d’histoire</h1>
+  <p>Les réponses publiées ici sont publiques et accessibles à tous.</p>
+</header>
+<main>
+  <section class="panel" aria-labelledby="resultsHeading">
+    <h2 id="resultsHeading">Réponses publiées <span id="resultCount" class="count">0</span></h2>
+    <p class="muted">Les résultats apparaissent après leur envoi par les élèves. Aucun nom n’est demandé.</p>
+    <div class="toolbar">
+      <button id="refreshResults" type="button">Actualiser</button>
+      <a class="button" href="/">Retour au test</a>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">Chargement des réponses…</p>
+    <p id="emptyMessage" class="muted" hidden>Aucune réponse publiée pour le moment.</p>
+    <div id="results"></div>
+  </section>
+  <p class="notice"><strong>Important :</strong> les résultats et les réponses sont visibles par toute personne ayant accès à cette page. N’ajoute pas de nom, d’adresse ni d’autre information personnelle.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+
+function renderResults(submissions){
+  const container=$("results");
+  container.replaceChildren();
+  $("resultCount").textContent=String(submissions.length);
+  $("emptyMessage").hidden=submissions.length>0;
+  submissions.slice().reverse().forEach(submission=>{
+    const details=document.createElement("details");
+    details.className="submission";
+    const summary=document.createElement("summary");
+    const date=new Date(submission.submittedAt);
+    const formattedDate=Number.isNaN(date.getTime())?"Date inconnue":date.toLocaleString("fr-FR");
+    summary.textContent=`${formattedDate} — ${submission.score} / ${submission.total} (${submission.percentage} %)`;
+    details.appendChild(summary);
+    const table=document.createElement("table");
+    const thead=document.createElement("thead");
+    const headerRow=document.createElement("tr");
+    ["Question","Réponse donnée","Bonne réponse","Résultat"].forEach(label=>{
+      const th=document.createElement("th");
+      th.scope="col";
+      th.textContent=label;
+      headerRow.appendChild(th);
+    });
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+    const tbody=document.createElement("tbody");
+    submission.responses.forEach(response=>{
+      const row=document.createElement("tr");
+      [response.question,response.selectedAnswer,response.correctAnswer].forEach(value=>{
+        const cell=document.createElement("td");
+        cell.textContent=value;
+        row.appendChild(cell);
+      });
+      const resultCell=document.createElement("td");
+      resultCell.textContent=response.isCorrect?"Correcte":"À revoir";
+      resultCell.className=response.isCorrect?"correct":"incorrect";
+      row.appendChild(resultCell);
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    details.appendChild(table);
+    container.appendChild(details);
+  });
+}
+
+async function loadResults(){
+  const status=$("status"),button=$("refreshResults");
+  button.disabled=true;
+  status.classList.remove("error");
+  status.textContent="Chargement des réponses…";
+  try{
+    const response=await fetch("/api/submissions",{cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Impossible de charger les réponses.");
+    if(!Array.isArray(result.submissions))throw new Error("Le serveur a renvoyé un format de réponses invalide.");
+    renderResults(result.submissions);
+    status.textContent=result.submissions.length
+      ?`${result.submissions.length} résultat(s) chargé(s).`
+      :"Aucune réponse publiée pour le moment.";
+  }catch(error){
+    console.error("Impossible de charger les résultats publics.",error);
+    status.textContent=error instanceof TypeError
+      ?"Le serveur en ligne est inaccessible. Vérifie que le site est hébergé avec son serveur."
+      :error.message;
+    status.classList.add("error");
+  }finally{
+    button.disabled=false;
+  }
+}
+
+$("refreshResults").addEventListener("click",loadResults);
+loadResults();
+</script>
+</body>
+</html>

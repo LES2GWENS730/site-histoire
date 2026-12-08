@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Révisions d’histoire pour Première générale : Révolution française et Empire napoléonien, avec cartes mémoire et quiz adapté.">
+<title>Histoire — Première générale : Révolution & Napoléon</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6fb;
+  --panel: #fff;
+  --ink: #17243a;
+  --muted: #65738a;
+  --blue: #285a91;
+  --blue-dark: #1b416b;
+  --line: #dce4ef;
+  --green: #126342;
+  --red: #9d3030;
+  --shadow: 0 16px 42px rgba(27, 48, 78, .1);
+}
+* { box-sizing: border-box; }
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible, [role="button"]:focus-visible {
+  outline: 3px solid #f3bf52;
+  outline-offset: 3px;
+}
+header {
+  background: linear-gradient(120deg, #142c4b, #2d649b);
+  color: #fff;
+  padding: 32px 20px 27px;
+}
+.wrap { max-width: 1040px; margin: auto; }
+header .eyebrow {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  opacity: .84;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 7px 0 8px;
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  line-height: 1.12;
+}
+header p { max-width: 680px; margin: 0; color: #e3edf8; }
+nav { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 23px; }
+.tab {
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid #ffffff55;
+  border-radius: 999px;
+  background: #ffffff16;
+  color: #fff;
+  font-weight: 700;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+.tab:hover { background: #ffffff2b; }
+.tab[aria-selected="true"] { background: #fff; color: var(--blue-dark); }
+main { max-width: 1040px; margin: 28px auto; padding: 0 18px 46px; }
+.panel {
+  padding: clamp(19px, 4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.hidden { display: none !important; }
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+h2 { margin: 0 0 4px; font-size: 1.4rem; }
+.sub { margin: 0; color: var(--muted); }
+.pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #eaf1f9;
+  color: var(--blue);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.toolbar { display: flex; flex-wrap: wrap; gap: 9px; margin: 15px 0; }
+.action {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  transition: background-color .18s ease, transform .18s ease;
+}
+.action:hover:not(:disabled) { background: var(--blue-dark); transform: translateY(-1px); }
+.action.secondary { background: #eaf0f7; color: #23486f; }
+.action.secondary:hover:not(:disabled) { background: #dce8f5; }
+.action:disabled { cursor: not-allowed; opacity: .5; }
+select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 36px 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+}
+.progress {
+  height: 9px;
+  overflow: hidden;
+  margin: 12px 0 18px;
+  border-radius: 9px;
+  background: #e8edf4;
+}
+.progress > div {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3979b9, #62a2d8);
+  transition: width .25s ease;
+}
+.cardstage { min-height: 265px; perspective: 1000px; }
+.flashcard {
+  position: relative;
+  width: 100%;
+  min-height: 265px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform .5s;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.face {
+  position: absolute;
+  display: flex;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(22px, 5vw, 36px);
+  border: 1px solid #d5e0ed;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff, #f1f6fc);
+  text-align: center;
+  backface-visibility: hidden;
+}
+.face.back { background: linear-gradient(145deg, #edf7f3, #fff); transform: rotateY(180deg); }
+.face small {
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.face strong { max-width: 700px; font-size: clamp(1.25rem, 3vw, 1.8rem); line-height: 1.3; }
+.hint { margin-top: 18px; color: var(--muted); font-size: .88rem; }
+.card-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 17px; }
+.counter { min-width: 76px; align-self: center; color: var(--muted); font-weight: 700; text-align: center; }
+.quiz-question { margin: 20px 0; font-size: 1.18rem; font-weight: 750; }
+.answers { display: grid; gap: 10px; }
+.answer {
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+.answer:hover:not(:disabled) { border-color: #6b95c1; background: #f6f9fd; }
+.answer.correct { border-color: #79c5a5; background: #eaf8f1; color: var(--green); }
+.answer.wrong { border-color: #e4a0a0; background: #fff0f0; color: var(--red); }
+.feedback { margin-top: 14px; padding: 13px 15px; border-radius: 12px; background: #f0f4f9; color: #33465e; }
+.feedback.good { background: #eaf8f1; color: var(--green); }
+.feedback.bad { background: #fff0f0; color: var(--red); }
+.quiz-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.result { padding: 22px 10px; text-align: center; }
+.score { color: var(--blue); font-size: 3rem; font-weight: 850; line-height: 1.1; }
+.result h3 { margin: 12px 0 4px; font-size: 1.5rem; }
+.submit-status { margin: 12px 0 0; color: var(--muted); }
+.submit-status.error { color: var(--red); }
+.review-list { margin-top: 20px; text-align: left; }
+.review-item { padding: 12px 0; border-top: 1px solid var(--line); }
+.review-item b { display: block; }
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 13px; margin-top: 18px; }
+.note { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfe; }
+.note h3 { margin: 0 0 7px; color: var(--blue); font-size: 1rem; }
+.note p { margin: 0; color: #4b5a70; font-size: .94rem; }
+footer { padding: 0 15px 28px; color: var(--muted); font-size: .82rem; text-align: center; }
+@media (max-width: 600px) {
+  header { padding: 25px 17px 22px; }
+  nav { display: grid; grid-template-columns: 1fr; }
+  .tab { width: 100%; text-align: left; }
+  main { margin-top: 17px; padding: 0 11px 32px; }
+  .panel { border-radius: 17px; }
+  .cardstage, .flashcard { min-height: 290px; }
+  .face { border-radius: 17px; }
+  .toolbar > select { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">Histoire · Première générale · SVT · LLCER · Arts plastiques</div>
+<h1>Révolution française &amp; Napoléon</h1>
+<p>Comprends les ruptures politiques, les enjeux de la Nation et les transformations européennes avec des cartes, une synthèse et un test adapté.</p>
+<nav role="tablist" aria-label="Sections de révision">
+<button class="tab" id="tab-cards" type="button" role="tab" aria-controls="cards" aria-selected="true" tabindex="0" data-tab="cards">🗂️ Cartes mémoire</button>
+<button class="tab" id="tab-quiz" type="button" role="tab" aria-controls="quiz" aria-selected="false" tabindex="-1" data-tab="quiz">✍️ Test de révision</button>
+<button class="tab" id="tab-summary" type="button" role="tab" aria-controls="summary" aria-selected="false" tabindex="-1" data-tab="summary">📚 À retenir</button>
+</nav>
+</div></header>
+<main>
+<section id="cards" class="panel" role="tabpanel" aria-labelledby="tab-cards" tabindex="0">
+<div class="section-head"><div><h2>Cartes mémoire</h2><p class="sub">Clique sur la carte pour afficher la réponse.</p></div><span class="pill" id="cardCategory">Toutes les notions</span></div>
+<div class="toolbar">
+<select id="category" aria-label="Choisir un chapitre"><option value="all">Tous les chapitres</option></select>
+<button class="action secondary" id="shuffle">Mélanger</button>
+</div>
+<div class="progress" role="progressbar" aria-label="Progression des cartes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="cardProgress"></div></div>
+<div class="cardstage">
+<div class="flashcard" id="flashcard" tabindex="0" role="button" aria-pressed="false" aria-label="Retourner la carte">
+<div class="face front" id="front" aria-hidden="false"><small id="frontLabel">Question</small><strong id="frontText"></strong><span class="hint">Appuie pour retourner la carte</span></div>
+<div class="face back" id="back" aria-hidden="true"><small>Réponse</small><strong id="backText"></strong><span class="hint">Appuie pour revenir à la question</span></div>
+</div></div>
+<div class="card-controls">
+<button class="action secondary" id="prev">← Précédente</button><span class="counter" id="counter"></span><button class="action" id="next">Suivante →</button>
+</div>
+</section>
+<section id="quiz" class="panel hidden" role="tabpanel" aria-labelledby="tab-quiz" tabindex="0" hidden>
+<div class="section-head"><div><h2>Test de révision</h2><p class="sub">20 questions à choix multiples. Une seule bonne réponse par question.</p></div><span class="pill" id="quizCounter">Question 1 / 20</span></div>
+<div class="progress" role="progressbar" aria-label="Progression du quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="quizProgress"></div></div>
+<div id="quizArea">
+<div class="quiz-question" id="question" aria-live="polite"></div>
+<div class="answers" id="answers"></div>
+<div id="feedback" class="feedback hidden" aria-live="polite"></div>
+<div class="quiz-bottom"><span class="sub" id="quizScore">Bonnes réponses : 0</span><button class="action" id="nextQuestion" disabled>Question suivante →</button></div>
+</div>
+<div id="resultArea" class="result hidden"></div>
+</section>
+<section id="summary" class="panel hidden" role="tabpanel" aria-labelledby="tab-summary" tabindex="0" hidden>
+<div class="section-head"><div><h2>Les repères essentiels</h2><p class="sub">Une synthèse rapide des chapitres présents dans tes documents.</p></div></div>
+<div class="notes-grid">
+<div class="note"><h3>1789 : la Révolution commence</h3><p>Les États généraux s’ouvrent le 5 mai. Le tiers état se proclame Assemblée nationale le 17 juin. La Bastille est prise le 14 juillet. Les privilèges sont abolis le 4 août et la DDHC est adoptée le 26 août.</p></div>
+<div class="note"><h3>De la monarchie à la République</h3><p>En 1791, une monarchie constitutionnelle est mise en place. Le 10 août 1792, la monarchie tombe. La République est proclamée le 21 septembre 1792. Louis XVI est exécuté le 21 janvier 1793.</p></div>
+<div class="note"><h3>La DDHC</h3><p>Adoptée le 26 août 1789, elle affirme notamment la liberté, l’égalité devant la loi, la souveraineté nationale, la justice, la tolérance et la propriété.</p></div>
+<div class="note"><h3>Le Consulat et l’Empire</h3><p>Le coup d’État du 18 Brumaire (1799) permet à Bonaparte de prendre le pouvoir. Il devient empereur en 1804. Le régime est centralisé et autoritaire.</p></div>
+<div class="note"><h3>Une Nation mobilisée</h3><p>L’État mobilise l’armée, l’économie, l’administration et la propagande. La conscription et la Grande Armée soutiennent les guerres napoléoniennes.</p></div>
+<div class="note"><h3>La chute de Napoléon</h3><p>Après la campagne de Russie (1812), les défaites s’enchaînent. Napoléon abdique en 1814, revient pendant les Cent-Jours en 1815, puis est vaincu à Waterloo le 18 juin 1815.</p></div>
+<div class="note"><h3>Après 1815</h3><p>Le Congrès de Vienne (1814-1815) réorganise l’Europe et restaure les monarchies. Les révolutions de 1830 et 1848 montrent que les aspirations libérales et nationales persistent.</p></div>
+<div class="note"><h3>Notions à connaître</h3><p>Nation : communauté partageant une histoire ou une volonté politique. Souveraineté nationale : le pouvoir appartient à la Nation. République : régime sans monarque héréditaire.</p></div>
+</div>
+</section>
+</main>
+<footer>Contenu construit à partir des pages de cours fournies. Certaines annotations peu lisibles sur les photos ne sont pas reprises. · <a href="/reponses.html">Consulter les réponses publiées</a></footer>
+<script>
+const cards = [
+["Ancien Régime","Comment la société française est-elle organisée avant 1789 ?","En trois ordres : clergé, noblesse et tiers état. Les deux premiers ont des privilèges."],
+["Ancien Régime","Quel ordre supporte une grande partie des impôts ?","Le tiers état."],
+["Révolution (1789-1799)","Que se passe-t-il le 5 mai 1789 ?","Ouverture des États généraux."],
+["Révolution (1789-1799)","Que se passe-t-il le 17 juin 1789 ?","Les députés du tiers état se proclament Assemblée nationale."],
+["Révolution (1789-1799)","Que promet le serment du Jeu de paume du 20 juin 1789 ?","Donner une constitution à la France."],
+["Révolution (1789-1799)","Que symbolise la prise de la Bastille, le 14 juillet 1789 ?","La contestation de l’autorité royale et la mobilisation populaire."],
+["Révolution (1789-1799)","Que se passe-t-il le 4 août 1789 ?","L’abolition des privilèges."],
+["DDHC","Quand la DDHC est-elle adoptée ?","Le 26 août 1789."],
+["DDHC","Que signifie DDHC ?","Déclaration des droits de l’homme et du citoyen."],
+["DDHC","Que signifie la souveraineté nationale ?","Le pouvoir appartient à la Nation."],
+["DDHC","Que signifie l’égalité devant la loi ?","Les citoyens sont égaux devant la loi, sans privilèges de naissance."],
+["DDHC","Que protège la liberté selon la DDHC ?","La possibilité d’agir dans les limites fixées par la loi, notamment liberté d’opinion et d’expression."],
+["Révolution (1789-1799)","Que met en place la Constitution de 1791 ?","Une monarchie constitutionnelle : le pouvoir du roi est encadré."],
+["Révolution (1789-1799)","Que se passe-t-il le 10 août 1792 ?","Prise des Tuileries et chute de la monarchie."],
+["Révolution (1789-1799)","Quand la République est-elle proclamée ?","Le 21 septembre 1792."],
+["Révolution (1789-1799)","Quand Louis XVI est-il exécuté ?","Le 21 janvier 1793."],
+["Révolution (1789-1799)","À quelle période correspond la Terreur ?","1793-1794 : gouvernement d’exception et répression des ennemis supposés de la Révolution."],
+["Consulat","Que se passe-t-il le 18 Brumaire 1799 ?","Bonaparte réalise un coup d’État et ouvre la période du Consulat."],
+["Consulat","Quel est le rôle du Consulat ?","Rétablir l’ordre et consolider certaines transformations révolutionnaires, tout en réduisant la participation politique."],
+["Empire","En quelle année Napoléon devient-il empereur ?","En 1804."],
+["Empire","Qu’est-ce qu’un État centralisé ?","Un État où les décisions et l’administration dépendent fortement du pouvoir central."],
+["Empire","Quand le Code civil est-il promulgué ?","En 1804."],
+["Empire","Que met en place la loi Jourdan de 1798 ?","Le principe de la conscription."],
+["Empire","Quels domaines sont mobilisés au service de l’empereur ?","Les domaines militaire, économique et financier, politique et idéologique, et social."],
+["Empire","Qu'est-ce que la conscription ?","Le recrutement obligatoire de citoyens dans l’armée selon les règles de l’État."],
+["Empire","Qu’est-ce que la propagande ?","Des actions et messages destinés à influencer l’opinion et à valoriser un pouvoir ou une idée."],
+["Conquêtes","Quelles victoires sont citées dans le cours ?","Lodi (1796), Friedland (1807), Wagram (1809) et Austerlitz (1805)."],
+["Conquêtes","Quel est l’objectif fréquent de la stratégie napoléonienne ?","Battre rapidement l’adversaire par une bataille décisive."],
+["Conquêtes","Pourquoi les peuples conquis résistent-ils ?","Ils refusent l’occupation, les impôts et la conscription."],
+["Conquêtes","Que provoque le blocus continental ?","Des difficultés économiques ; il ne parvient pas à faire céder le Royaume-Uni."],
+["Chute de Napoléon","Pourquoi la campagne de Russie de 1812 est-elle un désastre ?","Les pertes sont très importantes, notamment à cause du froid, de la faim et du retrait de l’armée."],
+["Chute de Napoléon","Que se passe-t-il en 1813 à Leipzig ?","La défaite accélère le recul de l’Empire."],
+["Chute de Napoléon","Quand Napoléon abdique-t-il pour la première fois ?","Le 6 avril 1814."],
+["Restauration","Qui revient au pouvoir en 1814 ?","Louis XVIII : c’est la première Restauration."],
+["Cent-Jours","Que sont les Cent-Jours ?","Le retour de Napoléon au pouvoir du 20 mars au 22 juin 1815."],
+["Chute de Napoléon","Quand a lieu la bataille de Waterloo ?","Le 18 juin 1815 ; Napoléon y est vaincu."],
+["Europe après 1815","Quel est le rôle du Congrès de Vienne (1814-1815) ?","Réorganiser l’Europe, rétablir les monarchies et redessiner les frontières."],
+["Europe après 1815","Pourquoi le retour complet à l’Ancien Régime est-il impossible ?","Les idées de liberté, d’égalité civile et de Nation ont progressé."],
+["Révolutions","Que se passe-t-il en France en 1830 ?","Une révolution renverse Charles X et installe la monarchie de Juillet sous Louis-Philippe."],
+["Révolutions","Que désigne le Printemps des peuples de 1848 ?","Une vague de révolutions réclamant des constitutions, davantage de libertés et parfois l’unité ou l’indépendance nationale."],
+["Définitions","Qu’est-ce qu’une république ?","Un régime politique dans lequel le pouvoir n’est pas détenu par un monarque héréditaire."],
+["Définitions","Qu’est-ce qu’un plébiscite ?","Un vote par lequel le pouvoir demande à la population d’approuver une décision ou un dirigeant."],
+["Définitions","Qu’est-ce que la censure ?","Le contrôle ou l’interdiction de diffuser des informations, des œuvres ou des opinions."],
+["Définitions","Qu’est-ce que la Restauration ?","Le retour des monarchies après la chute de Napoléon, à partir de 1814-1815."],
+["Définitions","Qu’est-ce que le nationalisme ?","Le sentiment d’appartenance à une nation et la volonté de défendre son identité ou sa souveraineté."]
+];
+const questions = [
+{q:"Comment expliquer l’ouverture des États généraux du 5 mai 1789 ?",a:["Une crise financière et politique oblige la monarchie à consulter les représentants","La République est déjà proclamée","Napoléon prépare un coup d’État","Louis XVI veut supprimer les impôts"],c:0,e:"La crise des finances publiques, les impôts et les difficultés politiques poussent Louis XVI à convoquer les États généraux."},
+{q:"Quelle revendication principale unit le tiers état lors de la Révolution ?",a:["Le maintien des privilèges de naissance","Une représentation selon les effectifs et une réforme fiscale","La restauration absolue de Louis XIV","La fin de toute participation politique"],c:1,e:"Le tiers état réclame notamment une représentation à la hauteur de sa population et une répartition plus juste des impôts."},
+{q:"Quel lien peut-on établir entre le Serment du Jeu de paume et la souveraineté nationale ?",a:["Les députés acceptent une monarchie absolue","Ils affirment vouloir ne pas se séparer avant d’avoir donné une Constitution","Ils décident de restaurer les privilèges","Ils proclament Napoléon empereur"],c:1,e:"Le serment traduit une volonté collective de faire la loi et prépare une monarchie constitutionnelle fondée sur la Nation."},
+{q:"Pourquoi la DDHC de 1789 constitue-t-elle une rupture politique ?",a:["Elle pose les droits naturels et la souveraineté nationale comme fondements du pouvoir","Elle garantit un pouvoir royal absolu","Elle supprime toute forme de citoyenneté","Elle rétablit les privilèges féodaux"],c:0,e:"La DDHC affirme notamment les libertés, l’égalité devant la loi et la participation de la Nation au pouvoir."},
+{q:"Comment caractériser la Constitution de 1791 ?",a:["Une dictature révolutionnaire","Une monarchie constitutionnelle encadrant le roi","Une République fédérale","Un Empire autoritaire"],c:1,e:"La Constitution de 1791 transforme la monarchie absolue en monarchie constitutionnelle."},
+{q:"Quelle séquence chronologique est correcte ?",a:["Proclamation de la République, chute de la monarchie, Constitution de 1791","Chute de la monarchie, Constitution de 1791, République proclamée","Constitution de 1791, chute de la monarchie, République proclamée","Empire, Consulat, République"],c:2,e:"La Constitution de 1791 précède la chute de la monarchie en 1792, puis la proclamation de la République."},
+{q:"Quel événement illustre la radicalisation de la Révolution en 1792-1793 ?",a:["La prise des Tuileries, puis l’exécution de Louis XVI","Le retour des privilèges","Le couronnement de Napoléon","Le Congrès de Vienne"],c:0,e:"La chute de la royauté en 1792 puis le procès et l’exécution du roi en 1793 montrent cette radicalisation."},
+{q:"Quel moyen politique caractérise la période de la Terreur ?",a:["Un gouvernement d’exception et une forte répression","Une séparation totale des pouvoirs","Un régime parlementaire stabilisé","Une liberté totale d’opinion"],c:0,e:"La Terreur associe gouvernement révolutionnaire, lois exceptionnelles et répression des opposants réels ou supposés."},
+{q:"Pourquoi le 18 Brumaire est-il un tournant ?",a:["Il met fin à la monarchie absolue","Il permet à Bonaparte de renverser le Directoire et ouvre le Consulat","Il restaure Louis XVIII","Il réunit le Congrès de Vienne"],c:1,e:"Le coup d’État du 18 Brumaire 1799 concentre progressivement les pouvoirs entre les mains de Bonaparte."},
+{q:"Quel équilibre le Consulat cherche-t-il à établir ?",a:["Conserver certains acquis révolutionnaires tout en renforçant l’autorité exécutive","Rétablir entièrement les privilèges","Abandonner tout pouvoir central","Prolonger la Terreur"],c:0,e:"Le Consulat stabilise l’État, maintient des acquis comme l’égalité civile, mais réduit la participation politique."},
+{q:"Pourquoi Napoléon fait-il promulguer le Code civil en 1804 ?",a:["Pour supprimer les droits des citoyens","Pour unifier les lois et donner une base juridique stable à la société","Pour rétablir les corporations","Pour abandonner l’administration centralisée"],c:1,e:"Le Code civil organise les relations familiales et sociales dans un droit unifié, fondé sur l’égalité civile."},
+{q:"Comment évolue le régime lors du passage du Consulat à l’Empire ?",a:["Le pouvoir devient plus collégial","La monarchie héréditaire est rétablie sous Napoléon","Les libertés politiques s’élargissent","La souveraineté est rendue aux États locaux"],c:1,e:"En 1804, Napoléon devient empereur et fonde une dynastie, tout en conservant une administration centralisée."},
+{q:"Quel ensemble décrit la mobilisation napoléonienne ?",a:["Armée, impôts, administration et propagande","Uniquement la diplomatie","Seulement les campagnes militaires","L’autonomie totale des provinces"],c:0,e:"Le régime mobilise largement les moyens militaires, économiques, administratifs et symboliques."},
+{q:"Quel enjeu explique les résistances aux conquêtes napoléoniennes ?",a:["La défense des libertés locales contre l’occupation, les impôts et la conscription","La volonté de rejoindre l’Empire pour rétablir la noblesse","Le refus de toute guerre","La suppression des frontières"],c:0,e:"Les peuples conquis peuvent accueillir certaines réformes, mais rejettent aussi domination, prélèvements et réquisitions."},
+{q:"Pourquoi le blocus continental révèle-t-il une limite de la domination napoléonienne ?",a:["Il permet au Royaume-Uni de contrôler entièrement l’Europe","Les difficultés économiques européennes ne contraignent pas suffisamment le Royaume-Uni","Il met fin au commerce dans toute l’Europe","Napoléon devient allié du Royaume-Uni"],c:1,e:"Le blocus nuit aux économies continentales, mais ne parvient pas à faire céder la puissance britannique."},
+{q:"Quel facteur contribue fortement à l’échec de la campagne de Russie en 1812 ?",a:["La victoire de l’armée russe à Austerlitz","Les pertes liées au froid, à la faim, aux attaques et aux grandes distances","Le refus des soldats français de partir","La neutralité de tous les États européens"],c:1,e:"La retraite russe, les distances et les conditions hivernales désorganisent l’armée napoléonienne."},
+{q:"Quelle suite est cohérente pour la chute de Napoléon ?",a:["Campagne de Russie, abdication de 1814, Cent-Jours, Waterloo","Waterloo, République, DDHC, Empire","Congrès de Vienne, 18 Brumaire, Austerlitz","Constitution de 1791, Empire, États généraux"],c:0,e:"Après 1812, les défaites s’accumulent ; Napoléon abdique en 1814, revient brièvement en 1815, puis est vaincu à Waterloo."},
+{q:"Quel objectif majeur guide le Congrès de Vienne ?",a:["Réorganiser les frontières et restaurer les monarchies européennes","Créer une République européenne unique","Maintenir Napoléon au pouvoir","Déclarer les droits universels"],c:0,e:"Les vainqueurs cherchent à restaurer l’équilibre européen et les dynasties légitimes après les guerres napoléoniennes."},
+{q:"Pourquoi l’Ancien Régime ne peut-il pas être entièrement restauré après 1815 ?",a:["Les idées de souveraineté nationale, d’égalité civile et de liberté ont laissé des traces durables","Toutes les frontières restent inchangées","Aucun monarque ne revient en Europe","La Révolution n’a eu aucun effet"],c:0,e:"Même avec le rétablissement des monarchies, les transformations politiques et sociales issues de la Révolution persistent."},
+{q:"Quel point commun relie les révolutions de 1830 et les mouvements de 1848 ?",a:["Une demande de libertés, de constitutions ou d’identité nationale","Le retour général de l’absolutisme","La fin des aspirations nationales","Le maintien sans changement de toutes les monarchies"],c:0,e:"Ces mouvements expriment les aspirations libérales et nationales, même si leurs résultats diffèrent selon les pays."}
+];
+let deck=[...cards], index=0, quizOrder=[], quizDisplay=[], qIndex=0, score=0, answered=false, wrong=[], responses=[], submissionSent=false;
+const $=id=>document.getElementById(id);
+function setProgress(id,value){const progress=$(id).parentElement;const percentage=Math.round(value);$(id).style.width=percentage+"%";progress.setAttribute("aria-valuenow",percentage)}
+function flipCard(){const card=$("flashcard"),flipped=card.classList.toggle("flipped");card.setAttribute("aria-pressed",String(flipped));$("front").setAttribute("aria-hidden",String(flipped));$("back").setAttribute("aria-hidden",String(!flipped))}
+function showCard(){const c=deck[index];$("flashcard").classList.remove("flipped");$("flashcard").setAttribute("aria-pressed","false");$("front").setAttribute("aria-hidden","false");$("back").setAttribute("aria-hidden","true");$("frontLabel").textContent=c[0]+" · Question";$("frontText").textContent=c[1];$("backText").textContent=c[2];$("counter").textContent=(index+1)+" / "+deck.length;setProgress("cardProgress",(index+1)/deck.length*100);$("cardCategory").textContent=c[0];$("prev").disabled=index===0;$("next").disabled=index===deck.length-1}
+function setDeck(){const cat=$("category").value;deck=cat==="all"?[...cards]:cards.filter(c=>c[0]===cat);deck=shuffleItems(deck);index=0;showCard()}
+const cats=[...new Set(cards.map(c=>c[0]))];cats.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$("category").appendChild(o)});
+$("category").addEventListener("change",setDeck);$("flashcard").addEventListener("click",flipCard);$("flashcard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flipCard()}});
+$("prev").onclick=()=>{if(index>0){index--;showCard()}};$("next").onclick=()=>{if(index<deck.length-1){index++;showCard()}};
+$("shuffle").onclick=()=>{deck=shuffleItems(deck);index=0;showCard()};
+function shuffleItems(items){const shuffled=[...items];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}return shuffled}
+function selectTab(tab){const selected=tab.dataset.tab;document.querySelectorAll(".tab").forEach(button=>{const active=button===tab;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));button.tabIndex=active?0:-1});["cards","quiz","summary"].forEach(id=>{const active=id===selected;$(id).classList.toggle("hidden",!active);$(id).hidden=!active})}
+document.querySelectorAll(".tab").forEach((tab,index,tabs)=>{tab.onclick=()=>selectTab(tab);tab.onkeydown=event=>{let next=index;if(event.key==="ArrowRight")next=(index+1)%tabs.length;else if(event.key==="ArrowLeft")next=(index-1+tabs.length)%tabs.length;else if(event.key==="Home")next=0;else if(event.key==="End")next=tabs.length-1;else return;event.preventDefault();tabs[next].focus();selectTab(tabs[next])}});
+function randomizeQuestion(question){
+  const correct=question.a[question.c];
+  const answers=shuffleItems(question.a);
+  return {...question,a:answers,c:answers.indexOf(correct)};
+}
+function startQuiz(){
+  quizOrder=shuffleItems(questions.map((_,index)=>index));
+  quizDisplay=quizOrder.map(index=>randomizeQuestion(questions[index]));
+  qIndex=0;score=0;wrong=[];responses=[];submissionSent=false;
+  $("quizArea").classList.remove("hidden");
+  $("resultArea").classList.add("hidden");
+  renderQuestion();
+}
+function renderQuestion(){answered=false;const q=quizDisplay[qIndex];$("quizCounter").textContent=`Question ${qIndex+1} / ${questions.length}`;setProgress("quizProgress",qIndex/questions.length*100);$("question").textContent=q.q;$("answers").innerHTML="";$("feedback").classList.add("hidden");$("quizScore").textContent="Bonnes réponses : "+score;$("nextQuestion").disabled=true;$("nextQuestion").textContent=qIndex===questions.length-1?"Voir mon résultat":"Question suivante →";q.a.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+a;b.onclick=()=>choose(i);$("answers").appendChild(b)})}
+function choose(choice){if(answered)return;answered=true;const q=quizDisplay[qIndex],buttons=[...$("answers").children];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");if(i===choice&&choice!==q.c)b.classList.add("wrong")});const isCorrect=choice===q.c;responses.push({questionNumber:qIndex+1,question:q.q,selectedAnswer:q.a[choice],correctAnswer:q.a[q.c],isCorrect});if(isCorrect)score++;else wrong.push({q:q.q,chosen:q.a[choice],right:q.a[q.c]});$("quizScore").textContent="Bonnes réponses : "+score;const f=$("feedback");f.className="feedback "+(isCorrect?"good":"bad");f.textContent=(isCorrect?"Bonne réponse. ":"Ce n’est pas la bonne réponse. ")+q.e;$("nextQuestion").disabled=false}
+$("nextQuestion").onclick=()=>{if(!answered)return;if(qIndex<questions.length-1){qIndex++;renderQuestion()}else showResult()};
+function showResult(){$("quizArea").classList.add("hidden");$("resultArea").classList.remove("hidden");setProgress("quizProgress",100);const pct=Math.round(score/questions.length*100);const title=pct>=80?"Très bon résultat":pct>=60?"Bon travail":"À retravailler";$("resultArea").innerHTML=`<div class="score">${score} / ${questions.length}</div><h3>${title}</h3><p class="sub">${pct}% de bonnes réponses</p><button class="action" id="submitResponses" type="button">Publier mes réponses</button><p class="submit-status" id="submitStatus" role="status" aria-live="polite">Les résultats publiés seront visibles par tous sur la page des réponses.</p><p><button class="action secondary" id="retry" type="button">Recommencer le test</button></p>${wrong.length?'<div class="review-list"><h3>À revoir</h3>'+wrong.map(w=>`<div class="review-item"><b>${escapeHtml(w.q)}</b><span class="sub">Ta réponse : ${escapeHtml(w.chosen)}<br>Bonne réponse : ${escapeHtml(w.right)}</span></div>`).join("")+'</div>':'<p>Tu as répondu correctement à toutes les questions.</p>'}`;$("submitResponses").onclick=submitResponses;$("retry").onclick=startQuiz}
+async function submitResponses(){
+  const status=$("submitStatus"),button=$("submitResponses");
+  if(submissionSent)return;
+  button.disabled=true;
+  status.textContent="Envoi des réponses…";
+  status.classList.remove("error");
+  try{
+    const response=await fetch("/api/submissions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({responses})
+    });
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Le serveur a refusé les réponses.");
+    submissionSent=true;
+    status.textContent="Réponses publiées. Elles sont maintenant visibles par tous sur la page des réponses.";
+    button.textContent="Réponses publiées";
+  }catch(error){
+    console.error("Impossible de publier les réponses du test.",error);
+    status.textContent=error instanceof TypeError
+      ?"Le serveur en ligne est inaccessible. Réessaie quand le site sera connecté au serveur."
+      :error.message;
+    status.classList.add("error");
+    button.disabled=false;
+  }
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+deck=shuffleItems(deck);showCard();startQuiz();
+</script>
+</body></html>

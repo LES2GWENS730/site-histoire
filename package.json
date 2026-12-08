@@ -1,0 +1,12 @@
+{
+  "name": "histoire-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site de révision avec publication publique des résultats du quiz",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: quiz-histoire-en-ligne
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    disk:
+      name: quiz-submissions
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATA_FILE
+        value: /var/data/submissions.json
